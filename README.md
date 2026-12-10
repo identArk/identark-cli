@@ -3,7 +3,7 @@
 The command-line client for IdentArk credential references, agent registration,
 human approval workflows, and local development injection.
 
-> Release status: alpha. Version `0.1.0` is published on PyPI. The package is
+> Release status: alpha. Version `0.1.1` is published on PyPI. The package is
 > intended for early adopters and may change before a stable release.
 
 ## Requirements
