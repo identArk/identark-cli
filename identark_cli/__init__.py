@@ -5,6 +5,6 @@ The official CLI for IdentArk - manage credential references, run local
 development processes, and approve high-risk operations from your terminal.
 """
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 __author__ = "IdentArk"
 __license__ = "MIT"
