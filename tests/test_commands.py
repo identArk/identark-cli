@@ -356,6 +356,52 @@ def test_promote_mints_agent_bound_capability_and_writes_separate_sample(
     compile(sample, str(tmp_path / "identark_gateway_sample.py"), "exec")
 
 
+@pytest.mark.parametrize(
+    ("api_url", "expected"),
+    [
+        ("https://api.identark.io", "https://api.identark.io/v1"),
+        ("https://api.identark.io/", "https://api.identark.io/v1"),
+        ("http://localhost:8000", "http://localhost:8000/v1"),
+        ("https://api.identark.io/v1", "https://api.identark.io/v1"),
+    ],
+)
+def test_gateway_base_url_targets_versioned_api(api_url: str, expected: str) -> None:
+    from identark_cli.core.promotion import gateway_base_url
+
+    assert gateway_base_url(api_url) == expected
+
+
+def test_load_gateway_runtime_returns_versioned_gateway_url(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Regression: the SDK appends /llm/invoke, so the bare origin 404'd in production."""
+    from identark_cli.core import promotion
+    from identark_cli.core.config import GatewayModeConfig, GlobalConfig
+    from identark_cli.core.init import initialize_project
+
+    initialize_project(str(tmp_path))
+    config_path = tmp_path / ".identark" / "config.toml"
+    config = load_config(config_path)
+    config.gateway_mode = GatewayModeConfig(
+        agent_id="agent-123",
+        session_id="session-456",
+        provider="anthropic",
+        model="claude-haiku-4-5-20251001",
+        credential_ref="secret/orgs/org-1/providers/anthropic",
+    )
+    save_config(config, config_path)
+    monkeypatch.setattr(promotion.secret_store, "get_secret", lambda _slot: "csk_short_lived")
+    monkeypatch.setattr(
+        promotion, "load_global_config", lambda: GlobalConfig(api_url="https://api.identark.io")
+    )
+
+    capability, gateway_config, gateway_url = promotion.load_gateway_runtime(tmp_path)
+
+    assert capability == "csk_short_lived"
+    assert gateway_config.session_id == "session-456"
+    assert gateway_url == "https://api.identark.io/v1"
+
+
 def test_promote_rejects_local_environment_references_before_network(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
