@@ -378,6 +378,13 @@ Please follow the [Code of Conduct](CODE_OF_CONDUCT.md), use the
 [support channels](SUPPORT.md) for questions, and report vulnerabilities only
 through the private process in [SECURITY.md](SECURITY.md).
 
+## Maintainers
+
+| Name | GitHub |
+|---|---|
+| Gold Okpa | [@Goldokpa](https://github.com/Goldokpa) |
+| Kemi | [@Kem-Ada](https://github.com/Kem-Ada) |
+
 ## Support and license
 
 - Documentation: <https://docs.identark.io/cli>
