@@ -112,8 +112,11 @@ def register(
     description: str | None = typer.Option(None, "--description", help="Agent description"),
 ) -> None:
     """Register an agent with the IdentArk control plane."""
-    if not credential_ref.startswith("vault://") or credential_ref == "vault://":
-        console.print("[red]--credential-ref must be a non-empty vault:// reference[/red]")
+    valid_prefix = credential_ref.startswith("vault://") or credential_ref.startswith("secret/")
+    if not valid_prefix or credential_ref in ("vault://", "secret/") or ".." in credential_ref:
+        console.print(
+            "[red]--credential-ref must be a non-empty secret/... or vault:// reference[/red]"
+        )
         raise typer.Exit(2)
 
     payload = {
