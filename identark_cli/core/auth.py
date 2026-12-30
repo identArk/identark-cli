@@ -94,7 +94,7 @@ def login(api_url: str = DEFAULT_API_URL, browser: bool = True) -> None:
     user_info = _get_user_info(config)
     config.user_email = user_info.get("email")
     config.user_id = user_info.get("id")
-    config.default_org_id = user_info.get("default_org_id")
+    config.default_org_id = user_info.get("org_id") or user_info.get("default_org_id")
 
     save_global_config(config)
 
@@ -102,8 +102,18 @@ def login(api_url: str = DEFAULT_API_URL, browser: bool = True) -> None:
 
 
 def logout() -> None:
-    """Log out and clear credentials"""
+    """Log out, best-effort revoke server session, and clear credentials"""
     config = load_global_config()
+
+    if config.access_token and config.api_url:
+        try:
+            httpx.post(
+                f"{config.api_url.rstrip('/')}/v1/auth/logout",
+                headers={"Authorization": f"Bearer {config.access_token}"},
+                timeout=5.0,
+            )
+        except httpx.HTTPError:
+            pass  # Always proceed to clear local credentials even offline.
 
     # Clear config
     config.access_token = None
